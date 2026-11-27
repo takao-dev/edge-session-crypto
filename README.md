@@ -23,6 +23,7 @@ Stateless, encrypted cookie session manager for Edge, Cloudflare Workers, Node.j
 - **Zero Runtime Dependencies**: Written purely against WebCrypto `SubtleCrypto` standards.
 - **Transparent Key Rotation**: Pass an array of secret keys (`[newKey, oldKey]`) to automatically decrypt legacy sessions and re-encrypt with the active key.
 - **Modern Security Defaults**: Enforces `HttpOnly`, `Secure`, `SameSite=Lax`, and CHIPS (`Partitioned`) cookie attributes.
+- **Duplicate Session Cookie Rejection**: `SessionManager.getSession` returns `null` when its configured cookie name occurs more than once, avoiding path/domain cookie shadowing ambiguity. Prefer a `__Host-` cookie name for host-only browser cookies and rate-limit unauthenticated session checks at the application boundary.
 - **Universal Multi-Runtime Compatibility**: Fully supports Cloudflare Workers, Pages Functions, Node.js 18+, Deno, Bun, and browser contexts.
 
 ---

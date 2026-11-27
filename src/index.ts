@@ -24,6 +24,18 @@ export interface SessionConfig {
   compress?: boolean;
 }
 
+function hasDuplicateCookieName(header: string, cookieName: string): boolean {
+  let found = false;
+  for (const part of header.split(';')) {
+    const separator = part.indexOf('=');
+    const name = (separator === -1 ? part : part.slice(0, separator)).trim();
+    if (name !== cookieName) continue;
+    if (found) return true;
+    found = true;
+  }
+  return false;
+}
+
 export class SessionManager<T = Record<string, any>> {
   readonly cookieName: string;
   private readonly passwords: string[];
@@ -67,6 +79,7 @@ export class SessionManager<T = Record<string, any>> {
   ): Promise<T | null> {
     const cookieHeader = this.extractCookieHeader(input);
     if (!cookieHeader) return null;
+    if (hasDuplicateCookieName(cookieHeader, this.cookieName)) return null;
 
     const cookies = parseCookies(cookieHeader);
     const sealed = cookies[this.cookieName];

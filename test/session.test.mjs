@@ -120,6 +120,15 @@ test('cookie serialization and parsing reject injection and duplicate-name ambig
   assert.equal(parsed.session, 'first');
 });
 
+test('SessionManager rejects duplicate session-cookie names before decryption', async () => {
+  const manager = new SessionManager({ password: TEST_SECRET, cookieName: 'session' });
+  const cookie = await manager.setSession({ userId: 42 });
+  const value = cookie.split(';', 1)[0].slice('session='.length);
+  assert.deepEqual(await manager.getSession(`session=${value}`), { userId: 42 });
+  assert.equal(await manager.getSession(`session=attacker; session=${value}`), null);
+  assert.equal(await manager.getSession(`session=${value}; session=attacker`), null);
+});
+
 test('Bit-flip fuzzing: any single-bit mutation anywhere in ciphertext or tag is rejected', async () => {
   const payload = { admin: true, balance: 1_000_000 };
   const sealed = await sealData(payload, TEST_SECRET);
